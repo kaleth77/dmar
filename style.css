@@ -124,7 +124,6 @@ header a.volver {
 }
 
 .card h3 {
-    color: #8B3A62 !important;
     padding: 10px;
     font-size: 14px;
     font-weight: 500;
@@ -191,7 +190,7 @@ button:hover {
     display: inline-block;
     margin-top: 10px;
     text-decoration: none;
-    color: #FF007F !important;
+    color: #BE0155;
     font-weight: bold;
 }
 
@@ -326,11 +325,9 @@ a:hover {
 }
 
 .card h3 {
-  color: #8B3A62 !important;
-  font-size: 18px !important;
+  font-size: 16px !important;
   font-weight: 500;
 }
-
 
 /* ===== BADGE OFERTA ===== */
 .badge-oferta {
@@ -356,13 +353,6 @@ a:hover {
   margin: 6px 0;
 }
 
-.precio-valor {
-  color: #BE0155 !important;
-  font-size: 20px !important;
-  font-weight: 700;
-  margin: 6px 0;
-}
-
 .precio-original-tachado {
   color: #888;
   text-decoration: line-through;
@@ -370,7 +360,7 @@ a:hover {
 }
 
 .precio-oferta {
-  color: #BE0155 !important;
+  color: #FEF2FF !important;
   font-size: 20px !important;
   font-weight: 700;
 }
@@ -528,4 +518,122 @@ a:hover {
   border: 1px solid rgba(255,107,107,0.4);
   border-radius: 8px;
   background: rgba(255,107,107,0.08);
+}
+
+/* ===== GALERÍA DE FOTOS (varias fotos por producto) ===== */
+.galeria {
+  position: relative;
+}
+
+.galeria-pista {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.galeria-pista::-webkit-scrollbar {
+  display: none;
+}
+
+.galeria-pista img {
+  flex: 0 0 100%;
+  min-width: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.gal-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background: rgba(190,1,85,0.8);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.gal-btn:hover {
+  background: #BE0155;
+  color: #fff;
+}
+
+.gal-prev { left: 6px; }
+.gal-next { right: 6px; }
+
+.gal-puntos {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.gal-punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(190,1,85,0.6);
+}
+
+.gal-punto.activo {
+  background: #BE0155;
+  border-color: #fff;
+}
+
+/* ===== SELECTOR DE COLOR ===== */
+.colores-wrap {
+  padding: 0 10px 10px;
+}
+
+.colores-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #BE0155;
+  margin-bottom: 6px;
+}
+
+.colores-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.color-op {
+  font-size: 12px;
+  padding: 5px 12px;
+  border: 1px solid rgba(190,1,85,0.5);
+  border-radius: 20px;
+  color: #BE0155;
+  cursor: pointer;
+  user-select: none;
+  transition: 0.2s;
+}
+
+.color-op.activo {
+  background: #BE0155;
+  border-color: #BE0155;
+  color: #fff;
+}
+
+.colores-opciones.falta .color-op {
+  border-color: #ff6b6b;
+  color: #ff6b6b;
 }

@@ -1,9 +1,9 @@
-console.log("Carrito KP conectado");
+console.log("Carrito DMAR conectado");
 
-let carrito = JSON.parse(localStorage.getItem("kp_carrito")) || [];
+let carrito = JSON.parse(localStorage.getItem("dmar_carrito")) || [];
 
 function guardarCarrito() {
-  localStorage.setItem("kp_carrito", JSON.stringify(carrito));
+  localStorage.setItem("dmar_carrito", JSON.stringify(carrito));
 }
 
 function abrirCarrito() {
@@ -16,8 +16,8 @@ function cerrarCarrito() {
   if (modal) modal.style.display = "none";
 }
 
-function agregarAlCarrito(nombre, precio, imagen) {
-  carrito.push({ nombre, precio: Number(precio), imagen });
+function agregarAlCarrito(nombre, precio, imagen, color) {
+  carrito.push({ nombre, precio: Number(precio), imagen, color: color || "" });
   guardarCarrito();
   actualizarCarrito();
 }
@@ -37,10 +37,14 @@ function actualizarCarrito() {
     lista.innerHTML = "";
     carrito.forEach((producto, index) => {
       total += producto.precio;
+      const lineaColor = producto.color
+        ? "\uD83C\uDFA8 Color: " + producto.color + "<br>"
+        : "";
       lista.innerHTML += `
         <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #444;">
           <img src="${producto.imagen}" width="60" style="border-radius:6px;"><br><br>
           <strong>${producto.nombre}</strong><br>
+          ${lineaColor}
           $${producto.precio.toLocaleString('es-CO')}<br><br>
           <button onclick="eliminarDelCarrito(${index})">Eliminar</button>
         </div>
@@ -57,13 +61,16 @@ function comprarWhatsApp() {
     return;
   }
 
-  let mensaje = "\uD83D\uDED2 NUEVO PEDIDO - KP RELOJES \u231A\n\n\uD83D\uDCE6 Productos seleccionados:\n";
+  let mensaje = "\uD83D\uDED2 NUEVO PEDIDO - DMAR \uD83D\uDECD\uFE0F\n\n\uD83D\uDCE6 Productos seleccionados:\n";
 
   let total = 0;
   carrito.forEach(function(producto) {
     total += producto.precio;
-    mensaje += "\n\u231A " + producto.nombre
-             + "\n\uD83D\uDCB0 Precio: $" + producto.precio.toLocaleString('es-CO')
+    mensaje += "\n\uD83D\uDECD\uFE0F " + producto.nombre;
+    if (producto.color) {
+      mensaje += "\n\uD83C\uDFA8 Color: " + producto.color;
+    }
+    mensaje += "\n\uD83D\uDCB0 Precio: $" + producto.precio.toLocaleString('es-CO')
              + "\n\uD83D\uDCF8 Imagen: " + producto.imagen
              + "\n";
   });
@@ -75,11 +82,11 @@ function comprarWhatsApp() {
            + "\n\uD83D\uDCDE Telefono:"
            + "\n\uD83C\uDFE0 Direccion:"
            + "\n\n\uD83D\uDE9A Envio a domicilio."
-           + "\n\n\u2728 Gracias por elegir KP RELOJES"
-           + "\n\uD83D\uDD70 Calidad y elegancia en cada detalle.";
+           + "\n\n\u2728 Gracias por elegir DMAR"
+           + "\n\uD83D\uDC96 Calidad y elegancia en cada detalle.";
 
-  localStorage.setItem("kp_ultimo_total", total);
-  localStorage.setItem("kp_ultima_compra", new Date().toISOString());
+  localStorage.setItem("dmar_ultimo_total", total);
+  localStorage.setItem("dmar_ultima_compra", new Date().toISOString());
 
   const textoEncoded = encodeURIComponent(mensaje);
 

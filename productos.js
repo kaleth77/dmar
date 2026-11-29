@@ -1,9 +1,17 @@
 // ==========================================
 // DMAR - PRODUCTOS
 // ==========================================
+//
+// GOOGLE SHEETS:
+//  - Columna "imagen": una o varias fotos separadas por |
+//        bolso1.jpg|bolso1b.jpg|bolso1c.jpg
+//  - Columna "colores" (nueva): colores separados por |
+//        Negro|Beige|Rojo
+//    Si "colores" está vacía, el producto se vende sin elegir color.
+// ==========================================
 
 // Google Sheets de DMAR
-const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT4De1zXo9Vets5w4E7bU7_en73BDpXIMz6lzhvKWHob_se67l7m7d8hTR8cgvibZg7f9lIJMswdPuy/pub?gid=0&single=true&output=csv";
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTUxP6_JHi5hOzH0BL5vXZkReWi1OKRRUiNEQ52AvQ_Mt7NqqsBSgbok1C-u520vgIooOv8NaXfGETL/pub?gid=0&single=true&output=csv";
 
 // Carpeta de imágenes de DMAR
 const BASE_IMG = "https://kaleth77.github.io/dmar/img/";
@@ -61,12 +69,129 @@ function parsearCSV(texto) {
 
 
 // ==========================================
+// UTILIDADES
+// ==========================================
+
+// Separa "a|b|c" (o "a;b;c") en una lista limpia
+function separarLista(texto) {
+  return (texto || "")
+    .split(/[|;]/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+// Escapa texto para usarlo dentro de atributos HTML
+function escaparAttr(texto) {
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;");
+}
+
+
+// ==========================================
+// GALERÍA DE FOTOS (flechas, puntos y deslizar)
+// ==========================================
+
+function galMover(btn, dir) {
+
+  const pista = btn.parentElement.querySelector(".galeria-pista");
+  const total = pista.children.length;
+
+  let i = Math.round(pista.scrollLeft / pista.clientWidth) + dir;
+
+  if (i < 0) i = total - 1;
+  if (i >= total) i = 0;
+
+  pista.scrollTo({ left: i * pista.clientWidth, behavior: "smooth" });
+
+}
+
+// Actualiza los puntitos cuando se desliza la galería
+document.addEventListener("scroll", function (e) {
+
+  const pista = e.target;
+
+  if (!pista.classList || !pista.classList.contains("galeria-pista")) return;
+
+  const i = Math.round(pista.scrollLeft / pista.clientWidth);
+
+  pista.parentElement.querySelectorAll(".gal-punto").forEach((p, n) => {
+    p.classList.toggle("activo", n === i);
+  });
+
+}, true);
+
+
+// ==========================================
+// SELECTOR DE COLOR
+// ==========================================
+
+function elegirColor(el) {
+
+  const cont = el.parentElement;
+
+  cont.querySelectorAll(".color-op").forEach(o => o.classList.remove("activo"));
+
+  el.classList.add("activo");
+  cont.classList.remove("falta");
+
+}
+
+// Devuelve el color elegido, "" si el producto no tiene colores,
+// o null si tiene colores y el cliente no ha elegido ninguno
+function obtenerColor(el) {
+
+  const card = el.closest(".card");
+  const opciones = card ? card.querySelector(".colores-opciones") : null;
+
+  if (!opciones) return "";
+
+  const activo = opciones.querySelector(".color-op.activo");
+
+  if (!activo) {
+    opciones.classList.add("falta");
+    alert("Elige un color antes de continuar");
+    return null;
+  }
+
+  return activo.dataset.color;
+
+}
+
+function agregarDesdeCard(el, nombre, precio, imagen) {
+
+  const color = obtenerColor(el);
+
+  if (color === null) return false;
+
+  agregarAlCarrito(nombre, precio, imagen, color);
+
+  return true;
+
+}
+
+function comprarYaDesdeCard(el, nombre, precio, imagen) {
+
+  if (agregarDesdeCard(el, nombre, precio, imagen)) {
+    comprarWhatsApp();
+  }
+
+}
+
+
+// ==========================================
 // CREAR TARJETA DEL PRODUCTO
 // ==========================================
 
 function crearCard(producto) {
 
-  const imgUrl = BASE_IMG + producto.imagen;
+  // Fotos y colores (separados por |)
+  const listaImagenes = separarLista(producto.imagen);
+  const listaColores = separarLista(producto.colores || producto.color);
+
+  // La primera foto es la que va al carrito y al WhatsApp
+  const imgUrl = BASE_IMG + listaImagenes[0];
 
   const precioNum = parseInt(producto.precio) || 0;
 
@@ -176,6 +301,66 @@ function crearCard(producto) {
 
 
   // ========================================
+  // GALERÍA DE FOTOS
+  // ========================================
+
+  const imagenesHTML = listaImagenes
+    .map(f => `
+        <img
+          src="${BASE_IMG + f}"
+          onclick="abrirImagen(this)"
+          alt="${escaparAttr(producto.nombre)}"
+        >`)
+    .join("");
+
+  const controlesGaleria = listaImagenes.length > 1
+
+    ? `
+      <button type="button" class="gal-btn gal-prev" onclick="galMover(this, -1)" aria-label="Foto anterior">&#8249;</button>
+      <button type="button" class="gal-btn gal-next" onclick="galMover(this, 1)" aria-label="Foto siguiente">&#8250;</button>
+
+      <div class="gal-puntos">
+        ${listaImagenes.map((_, i) => `<span class="gal-punto${i === 0 ? " activo" : ""}"></span>`).join("")}
+      </div>
+    `
+
+    : "";
+
+  const bloqueGaleria = `
+    <div class="galeria">
+
+      <div class="galeria-pista">
+        ${imagenesHTML}
+      </div>
+
+      ${controlesGaleria}
+
+    </div>
+  `;
+
+
+  // ========================================
+  // SELECTOR DE COLOR
+  // ========================================
+
+  const bloqueColores = (!noDisponible && listaColores.length)
+
+    ? `
+      <div class="colores-wrap">
+
+        <span class="colores-label">Elige tu color:</span>
+
+        <div class="colores-opciones">
+          ${listaColores.map(c => `<span class="color-op" data-color="${escaparAttr(c)}" onclick="elegirColor(this)">${escaparAttr(c)}</span>`).join("")}
+        </div>
+
+      </div>
+    `
+
+    : "";
+
+
+  // ========================================
   // BLOQUE DESCRIPCIÓN
   // ========================================
 
@@ -265,7 +450,8 @@ function crearCard(producto) {
           href="#"
           class="precio"
           onclick="
-            agregarAlCarrito(
+            agregarDesdeCard(
+              this,
               '${nombreEscapado}',
               ${precioCobrar},
               '${imgUrl}'
@@ -301,14 +487,12 @@ function crearCard(producto) {
           href="#"
           class="btn-comprar"
           onclick="
-            agregarAlCarrito(
+            comprarYaDesdeCard(
+              this,
               '${nombreEscapado}',
               ${precioCobrar},
               '${imgUrl}'
             );
-
-            comprarWhatsApp();
-
             return false;
           "
         >
@@ -333,11 +517,7 @@ function crearCard(producto) {
       ${badgeNoDisponible}
 
 
-      <img
-        src="${imgUrl}"
-        onclick="abrirImagen(this)"
-        alt="${producto.nombre}"
-      >
+      ${bloqueGaleria}
 
 
       <h3>
@@ -349,6 +529,9 @@ function crearCard(producto) {
 
 
       ${bloquePrecio}
+
+
+      ${bloqueColores}
 
 
       ${bloqueAcciones}

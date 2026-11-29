@@ -3,10 +3,10 @@
 // ==========================================
 //
 // GOOGLE SHEETS:
-//  - Columna "imagen": una o varias fotos separadas por |
-//        bolso1.jpg|bolso1b.jpg|bolso1c.jpg
-//  - Columna "colores" (nueva): colores separados por |
-//        Negro|Beige|Rojo
+//  - Columna "imagen": una o varias fotos separadas por coma (o |)
+//        bolso1.jpg, bolso1b.jpg, bolso1c.jpg
+//  - Columna "colores" (nueva): colores separados por coma (o |)
+//        Negro, Beige, Rojo
 //    Si "colores" está vacía, el producto se vende sin elegir color.
 // ==========================================
 
@@ -75,7 +75,7 @@ function parsearCSV(texto) {
 // Separa "a|b|c" (o "a;b;c") en una lista limpia
 function separarLista(texto) {
   return (texto || "")
-    .split(/[|;]/)
+    .split(/[|;,]/)
     .map(s => s.trim())
     .filter(Boolean);
 }

@@ -637,3 +637,28 @@ a:hover {
   border-color: #ff6b6b;
   color: #ff6b6b;
 }
+
+/* ===== ARREGLO DE COLORES (el texto salía del mismo color del fondo) ===== */
+.card h3 {
+  color: #4a0a2b !important;
+}
+
+.precio-valor {
+  color: #BE0155;
+  font-weight: 700;
+  font-size: 18px;
+  margin: 6px 0;
+}
+
+.precio-oferta {
+  color: #BE0155 !important;
+}
+
+.descripcion-producto {
+  color: #7a5a6b;
+}
+
+a.volver,
+a.volver:visited {
+  color: #BE0155 !important;
+}
